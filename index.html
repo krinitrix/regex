@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Regex Form Validation</title>
+</head>
+<body>
+  <h1>Regex Form Validation</h1>
+  <p>Enter your details to see regular expressions validate each field.</p>
+
+  <form id="details-form" novalidate>
+    <p>
+      <label for="name">Name</label><br>
+      <input id="name" name="name" type="text" autocomplete="name">
+      <span id="name-error" aria-live="polite"></span>
+    </p>
+    <p>
+      <label for="email">Email</label><br>
+      <input id="email" name="email" type="text" autocomplete="email">
+      <span id="email-error" aria-live="polite"></span>
+    </p>
+    <p>
+      <label for="phone">Phone (10-digit Indian number)</label><br>
+      <input id="phone" name="phone" type="text" inputmode="numeric" autocomplete="tel">
+      <span id="phone-error" aria-live="polite"></span>
+    </p>
+    <p>
+      <label for="username">Username</label><br>
+      <input id="username" name="username" type="text" autocomplete="username">
+      <span id="username-error" aria-live="polite"></span>
+    </p>
+    <p>
+      <label for="pincode">Pincode (6 digits)</label><br>
+      <input id="pincode" name="pincode" type="text" inputmode="numeric" autocomplete="postal-code">
+      <span id="pincode-error" aria-live="polite"></span>
+    </p>
+    <button type="submit">Validate</button>
+  </form>
+
+  <p id="result" aria-live="polite"></p>
+
+  <script>
+    const form = document.getElementById("details-form");
+    const result = document.getElementById("result");
+
+    const fields = {
+      name: {
+        pattern: /^[A-Za-z][A-Za-z '\u002D]{1,48}[A-Za-z]$|^[A-Za-z]{2}$/,
+        message: "Enter a name with 2–50 letters, spaces, apostrophes, or hyphens."
+      },
+      email: {
+        pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+        message: "Enter a valid email address, such as name@example.com."
+      },
+      phone: {
+        pattern: /^[6-9]\d{9}$/,
+        message: "Enter a 10-digit Indian mobile number starting with 6, 7, 8, or 9."
+      },
+      username: {
+        pattern: /^[A-Za-z0-9_]{3,16}$/,
+        message: "Use 3–16 letters, numbers, or underscores."
+      },
+      pincode: {
+        pattern: /^\d{6}$/,
+        message: "Enter exactly 6 digits."
+      }
+    };
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      let valid = true;
+
+      for (const [fieldName, rule] of Object.entries(fields)) {
+        const input = form.elements[fieldName];
+        const error = document.getElementById(fieldName + "-error");
+        const value = input.value.trim();
+        const isValid = rule.pattern.test(value);
+
+        error.textContent = isValid ? "" : " " + rule.message;
+        input.setAttribute("aria-invalid", String(!isValid));
+        if (!isValid) valid = false;
+      }
+
+      if (valid) {
+        result.textContent = "All fields are valid. Thanks, " + form.elements.name.value.trim() + "!";
+      } else {
+        result.textContent = "Please fix the highlighted validation errors.";
+      }
+    });
+  </script>
+</body>
+</html>
